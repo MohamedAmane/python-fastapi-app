@@ -157,3 +157,16 @@ cython_debug/
 #  be added to the global gitignore or merged into this project gitignore.  For a PyCharm
 #  project, it is recommended to include directory-based .idea settings:
 .idea/
+
+# OpenShift / Kubernetes credentials (never commit)
+kubeconfig-ci.yaml
+
+# Terraform
+*.tfstate
+*.tfstate.*
+tfplan
+.terraform/
+
+# Local assistant tooling
+.[c]laude/
+[C]LAUDE.md
