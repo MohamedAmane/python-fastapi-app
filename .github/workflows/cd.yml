@@ -71,7 +71,14 @@ jobs:
           chmod 600 ~/.kube/config
 
       - name: Initialiser Terraform
-        run: terraform init -input=false
+        # The public Terraform registry sometimes times out from GitHub runners: retry up to 3 times
+        run: |
+          for attempt in 1 2 3; do
+            terraform init -input=false && exit 0
+            echo "terraform init failed (attempt $attempt), retrying in 15s"
+            sleep 15
+          done
+          exit 1
 
       - name: Vérifier le formatage et la syntaxe
         run: |
