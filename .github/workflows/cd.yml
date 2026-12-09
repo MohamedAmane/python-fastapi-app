@@ -49,6 +49,8 @@ jobs:
     env:
       # TF_VAR_<name> provides the value of the Terraform variable <name>
       TF_VAR_namespace_name: ${{ vars.OPENSHIFT_NAMESPACE }}
+      # Namespace where the kubernetes backend stores the state Secret
+      KUBE_NAMESPACE: ${{ vars.OPENSHIFT_NAMESPACE }}
     defaults:
       run:
         working-directory: ./terraform
