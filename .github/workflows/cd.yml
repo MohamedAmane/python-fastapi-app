@@ -113,15 +113,14 @@ jobs:
           test -s ~/.kube/config || (echo "KUBECONFIG_CONTENT is empty or invalid" && exit 1)
           kubectl config current-context
 
-      - name: Appliquer les manifestes Kubernetes
+      - name: Appliquer les manifestes avec l'image du commit
+        # The SHA-tagged image is written into the manifest on the runner only, then applied once:
+        # one deployment = one ReplicaSet revision, so "rollout undo" goes back to the previous release
+        # (apply + set image created an intermediate ":latest" revision that undo would return to).
         run: |
+          sed -i "s|image: .*/fastapi-app:.*|image: ${{ secrets.DOCKERHUB_USERNAME }}/fastapi-app:${{ needs.docker-build-push.outputs.image_tag }}|" k8s/deployment.yml
+          grep -n "image:" k8s/deployment.yml
           kubectl apply -f k8s/ -n "$NAMESPACE"
-
-      - name: Mettre à jour l'image du conteneur
-        run: |
-          kubectl set image deployment/fastapi-deployment \
-            fastapi=${{ secrets.DOCKERHUB_USERNAME }}/fastapi-app:${{ needs.docker-build-push.outputs.image_tag }} \
-            -n "$NAMESPACE"
 
       - name: Suivre l'état du déploiement (Rollout Status)
         run: |
@@ -140,3 +139,9 @@ jobs:
       - name: Afficher l'URL publique
         run: |
           echo "Application : https://$(kubectl get route fastapi-route -n "$NAMESPACE" -o jsonpath='{.spec.host}')"
+
+      - name: Retour arrière automatique en cas d'échec
+        if: failure()
+        run: |
+          kubectl rollout undo deployment/fastapi-deployment -n "$NAMESPACE"
+          kubectl rollout status deployment/fastapi-deployment -n "$NAMESPACE" --timeout=120s
