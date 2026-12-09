@@ -34,7 +34,9 @@ jobs:
 
       - name: Run tests
         run: |
-          if ls tests test_*.py *_test.py >/dev/null 2>&1; then
+          # "ls tests test_*.py *_test.py" fails as soon as one pattern has no match,
+          # which silently skipped the tests: check for the tests/ folder first
+          if [ -d tests ] || ls test_*.py *_test.py >/dev/null 2>&1; then
             pytest -v
           else
             echo "No tests found, skipping"
