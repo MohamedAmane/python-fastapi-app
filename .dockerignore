@@ -1,0 +1,13 @@
+.git
+.github
+.venv
+__pycache__
+*.pyc
+.env
+kubeconfig-ci.yaml
+terraform
+k8s
+tests
+htmlcov
+coverage.xml
+captures
